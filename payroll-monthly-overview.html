@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Monthly Overview · Payroll App</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,700;1,800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#F8FAFC;--surface:#fff;--surface2:#F1F5F9;
+  --text:#0F172A;--text2:#475569;--text3:#94A3B8;
+  --border:#E2E8F0;--sidebar:#0B101B;
+  --indigo:#6366F1;--indigo-dark:#4F46E5;--indigo-light:#EEF2FF;
+  --emerald:#10B981;--emerald-light:#ECFDF5;
+  --rose:#F43F5E;--rose-light:#FFF1F2;
+  --amber:#F59E0B;--amber-light:#FFFBEB;
+  --blue:#3B82F6;--blue-light:#EFF6FF;
+  --violet:#8B5CF6;--violet-light:#F5F3FF;
+  --radius:24px;--radius-sm:12px;
+  font-family:'DM Sans',sans-serif;
+}
+body{background:var(--bg);color:var(--text);font-size:14px;display:flex;min-height:100vh}
+
+/* ── SIDEBAR ─────────────────────────────────────────────────── */
+.sidebar{width:256px;min-width:256px;background:var(--sidebar);height:100vh;position:fixed;left:0;top:0;display:flex;flex-direction:column;z-index:100;overflow-y:auto}
+.sidebar-logo{padding:24px;display:flex;align-items:center;gap:10px}
+.sidebar-logo-icon{width:32px;height:32px;background:var(--emerald);border-radius:8px;display:flex;align-items:center;justify-content:center}
+.sidebar-logo-text{color:#fff;font-size:18px;font-weight:800;letter-spacing:-.02em}
+.sidebar-user{margin:0 16px 24px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);border-radius:var(--radius-sm);padding:12px;display:flex;align-items:center;gap:10px}
+.sidebar-user-av{width:36px;height:36px;border-radius:8px;background:var(--indigo);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff;flex-shrink:0}
+.sidebar-user-name{font-size:12px;font-weight:600;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sidebar-user-id{font-size:10px;color:#64748B;text-transform:uppercase;letter-spacing:.06em}
+nav{flex:1;padding:0 12px}
+.nav-label{font-size:9px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#334155;padding:16px 12px 6px}
+.nav-item{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:8px;cursor:pointer;color:#64748B;font-size:12px;font-weight:600;transition:all .15s;text-decoration:none;margin-bottom:2px}
+.nav-item:hover{background:rgba(255,255,255,.05);color:#CBD5E1}
+.nav-item.active{background:var(--indigo);color:#fff;box-shadow:0 4px 16px rgba(99,102,241,.3)}
+.nav-item.sub{padding-left:32px;font-size:11px;letter-spacing:.04em;text-transform:uppercase}
+.nav-group-btn{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-radius:8px;cursor:pointer;color:#CBD5E1;font-size:12px;font-weight:600;transition:all .15s;margin-bottom:2px}
+.nav-group-btn:hover{background:rgba(255,255,255,.05)}
+.nav-group-btn .left{display:flex;align-items:center;gap:10px}
+.nav-sub{padding-left:12px;overflow:hidden;transition:max-height .25s ease}
+.nav-dot{width:6px;height:6px;border-radius:50%;border:2px solid currentColor;flex-shrink:0}
+
+/* ── MAIN ────────────────────────────────────────────────────── */
+.main{margin-left:256px;flex:1;display:flex;flex-direction:column;min-height:100vh}
+.topbar{background:var(--bg);padding:20px 32px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);position:sticky;top:0;z-index:50}
+.topbar-title{font-size:16px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;font-style:italic;color:var(--text)}
+.topbar-right{display:flex;align-items:center;gap:12px}
+.topbar-pill{display:flex;align-items:center;gap:6px;background:#fff;border:1px solid var(--border);border-radius:999px;padding:6px 12px;font-size:10px;font-weight:700;color:var(--text2);letter-spacing:.06em;text-transform:uppercase}
+.pulse{width:7px;height:7px;border-radius:50%;background:var(--emerald);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+.notif-btn{width:34px;height:34px;border-radius:8px;border:1px solid var(--border);background:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;position:relative;color:var(--text2)}
+.notif-dot{width:6px;height:6px;background:#EF4444;border-radius:50%;position:absolute;top:7px;right:7px;border:1.5px solid #fff}
+.content{padding:32px;display:flex;flex-direction:column;gap:48px}
+
+/* ── PAGE HEADING ────────────────────────────────────────────── */
+.page-heading{display:flex;justify-content:space-between;align-items:flex-end}
+.page-heading h1{font-size:36px;font-weight:900;color:var(--text);line-height:1;margin-bottom:6px;letter-spacing:-.02em}
+.page-heading p{font-size:13px;color:var(--text3)}
+
+/* ── SECTION ─────────────────────────────────────────────────── */
+.section-head{display:flex;align-items:center;gap:10px;margin-bottom:20px}
+.section-bar{width:4px;height:20px;border-radius:99px;flex-shrink:0}
+.section-label{font-size:10px;font-weight:900;text-transform:uppercase;letter-spacing:.1em;color:var(--text);font-style:italic}
+
+/* ── GRIDS ───────────────────────────────────────────────────── */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}
+
+/* ── CARDS ───────────────────────────────────────────────────── */
+.card{background:#fff;border:1px solid var(--border);border-radius:var(--radius);padding:24px;display:flex;flex-direction:column;justify-content:space-between;min-height:160px}
+.card-dark{background:var(--sidebar);border:1px solid #1E293B;border-radius:var(--radius);padding:28px 28px 24px;display:flex;flex-direction:column;justify-content:space-between;min-height:160px}
+.card-icon{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;margin-bottom:8px}
+.metric-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;margin-bottom:4px}
+.metric-val{font-size:28px;font-weight:900;font-family:'DM Mono',monospace;letter-spacing:-.02em;line-height:1.1}
+.metric-sub{font-size:10px;margin-top:6px;font-style:italic}
+
+/* ── EARNINGS SUMMARY BOX ────────────────────────────────────── */
+.summary-box{background:#fff;border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
+.summary-box-inner{display:grid;grid-template-columns:1fr 1fr 1fr}
+.summary-cell{padding:28px;border-right:1px solid var(--border)}
+.summary-cell:last-child{border-right:none}
+
+/* ── ROW CARD (current/prev month) ──────────────────────────── */
+.row-card{background:#fff;border:1px solid var(--border);border-radius:var(--radius);padding:24px 28px;display:flex;align-items:center;justify-content:space-between;gap:20px}
+.row-card-left{display:flex;align-items:center;gap:18px}
+.row-card-icon{width:52px;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.row-card-title{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--text3);margin-bottom:4px}
+.row-card-month{font-size:18px;font-weight:900;color:var(--text);margin-bottom:2px}
+.row-card-meta{font-size:12px;color:var(--text2)}
+.row-card-meta strong{font-weight:700;color:var(--text)}
+.row-card-actions{display:flex;align-items:center;gap:10px;flex-shrink:0}
+
+/* ── TABLE CARD ──────────────────────────────────────────────── */
+.table-card{background:#fff;border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
+.table-card-head{padding:22px 28px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.table-card-title{font-size:12px;font-weight:900;text-transform:uppercase;letter-spacing:.08em;color:var(--text)}
+.table-row{display:flex;align-items:center;justify-content:space-between;padding:14px 28px;border-bottom:1px solid var(--border);transition:background .12s;cursor:default}
+.table-row:last-child{border-bottom:none}
+.table-row:hover{background:var(--surface2)}
+.table-row-left{display:flex;align-items:center;gap:12px}
+.row-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.row-month{font-size:13px;font-weight:700;color:var(--text)}
+.row-meta{font-size:11px;color:var(--text3);margin-left:8px}
+.row-actions{display:flex;align-items:center;gap:8px}
+
+/* ── LIFETIME SECTION ────────────────────────────────────────── */
+.year-select-wrap{position:relative;display:inline-block}
+.year-select-btn{display:flex;align-items:center;gap:8px;border:1px solid var(--border);border-radius:10px;padding:8px 14px;font-size:13px;font-weight:700;color:var(--text);background:#fff;cursor:pointer;transition:background .12s;user-select:none}
+.year-select-btn:hover{background:var(--surface2)}
+.year-dropdown{position:absolute;right:0;top:calc(100% + 4px);background:#fff;border:1px solid var(--border);border-radius:12px;box-shadow:0 8px 32px rgba(0,0,0,.1);z-index:200;min-width:110px;overflow:hidden;display:none}
+.year-dropdown.open{display:block}
+.year-dropdown-inner{max-height:220px;overflow-y:auto;padding:6px}
+.year-opt{padding:8px 14px;font-size:13px;font-weight:700;color:var(--text);border-radius:8px;cursor:pointer;transition:background .12s}
+.year-opt:hover{background:var(--surface2)}
+.year-opt.selected{color:var(--indigo);background:var(--indigo-light)}
+.annual-total-badge{display:inline-flex;align-items:center;gap:10px;background:var(--surface2);border-radius:10px;padding:10px 16px;margin-top:14px}
+.annual-total-badge span:first-child{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--text3)}
+.annual-total-badge span:last-child{font-size:18px;font-weight:900;font-style:italic;font-family:'DM Mono',monospace;color:var(--text)}
+
+/* ── BUTTONS ─────────────────────────────────────────────────── */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:9px 16px;border-radius:10px;font-size:11px;font-weight:700;cursor:pointer;border:none;font-family:inherit;transition:all .14s;text-decoration:none;white-space:nowrap}
+.btn-primary{background:var(--indigo);color:#fff}
+.btn-primary:hover{background:var(--indigo-dark)}
+.btn-outline{background:#fff;border:1px solid var(--border);color:var(--text2)}
+.btn-outline:hover{background:var(--surface2)}
+.btn-export{background:var(--indigo);color:#fff;padding:12px 22px;border-radius:12px;font-size:13px;box-shadow:0 4px 16px rgba(99,102,241,.25)}
+.btn-export:hover{background:var(--indigo-dark)}
+.btn-sm{padding:7px 12px;border-radius:8px;font-size:10px}
+
+/* ── BADGES ──────────────────────────────────────────────────── */
+.badge{display:inline-flex;align-items:center;padding:3px 9px;border-radius:5px;font-size:9px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+.badge-paid{background:var(--emerald-light);color:#065F46}
+.badge-archived{background:var(--surface2);color:var(--text3)}
+.badge-year{background:var(--surface2);color:var(--text3);font-size:10px;font-weight:700;padding:4px 10px;border-radius:7px}
+
+/* ── DARK CARD PARTS ─────────────────────────────────────────── */
+.dark-badge{background:rgba(255,255,255,.08);border-radius:6px;padding:4px 10px;font-size:9px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.35)}
+.dark-icon{width:40px;height:40px;border-radius:10px;background:rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center}
+
+/* ── SCROLLBAR ───────────────────────────────────────────────── */
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:#CBD5E1;border-radius:99px}
+</style>
+</head>
+<body>
+
+<!-- ══ SIDEBAR ══════════════════════════════════════════════════ -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <div class="sidebar-logo-icon">
+      <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="#fff" stroke-width="2.5"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+    </div>
+    <span class="sidebar-logo-text">Payroll App</span>
+  </div>
+
+  <div class="sidebar-user">
+    <div class="sidebar-user-av">SM</div>
+    <div style="min-width:0">
+      <div class="sidebar-user-name">Shihal Munim Hasan</div>
+      <div class="sidebar-user-id">Telenor ID: 989800</div>
+    </div>
+  </div>
+
+  <nav>
+    <div class="nav-label">Overview</div>
+    <a class="nav-item" href="#">
+      <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      Home
+    </a>
+    <a class="nav-item" href="#">
+      <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M20 12V22H4V12"/><path d="M22 7H2v5h20V7z"/><path d="M12 22V7"/><path d="M12 7H7.5a2.5 2.5 0 010-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 000-5C13 2 12 7 12 7z"/></svg>
+      Offers &amp; Benefits
+    </a>
+
+    <div class="nav-label">Payroll</div>
+    <div class="nav-group-btn" onclick="togglePayroll()">
+      <div class="left">
+        <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>
+        Payroll
+      </div>
+      <svg id="payroll-chevron" width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" style="transition:transform .2s"><polyline points="6 9 12 15 18 9"/></svg>
+    </div>
+    <div class="nav-sub" id="payroll-sub" style="max-height:200px">
+      <a class="nav-item sub active" href="#">
+        <span class="nav-dot"></span>Monthly Overview
+      </a>
+      <a class="nav-item sub" href="#">
+        <span class="nav-dot"></span>Bonus Records
+      </a>
+      <a class="nav-item sub" href="#">
+        <span class="nav-dot"></span>Salary Insights
+      </a>
+    </div>
+
+    <div class="nav-label">Finance</div>
+    <a class="nav-item" href="#">
+      <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      Tax Management
+    </a>
+    <a class="nav-item" href="#">
+      <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M6 20v-2a6 6 0 0112 0v2"/></svg>
+      Retiral Benefits
+    </a>
+    <a class="nav-item" href="#">
+      <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M9 14l2 2 4-4"/><rect x="3" y="3" width="18" height="18" rx="2"/></svg>
+      Loan
+    </a>
+  </nav>
+</aside>
+
+<!-- ══ MAIN ═════════════════════════════════════════════════════ -->
+<div class="main">
+
+  <!-- Topbar -->
+  <header class="topbar">
+    <div class="topbar-title">Monthly Overview</div>
+    <div class="topbar-right">
+      <div class="topbar-pill">
+        <span class="pulse"></span>System Online
+      </div>
+      <div class="notif-btn">
+        <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>
+        <span class="notif-dot"></span>
+      </div>
+    </div>
+  </header>
+
+  <div class="content">
+
+    <!-- Page Heading -->
+    <div class="page-heading">
+      <div>
+        <h1>Payroll Records</h1>
+        <p>Comprehensive view of your monthly earnings and deductions</p>
+      </div>
+      <button class="btn btn-export">
+        <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Export All
+      </button>
+    </div>
+
+    <!-- ── SECTION 1: EARNINGS OVERVIEW ─────────────────────── -->
+    <section>
+      <div class="section-head">
+        <div class="section-bar" style="background:#10B981"></div>
+        <span class="section-label">Earnings Overview</span>
+      </div>
+      <div class="grid3">
+
+        <!-- Gross Salary -->
+        <div class="card">
+          <div class="card-icon" style="background:#ECFDF5">
+            <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="#10B981" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>
+          </div>
+          <div>
+            <div class="metric-label" style="color:#94A3B8">Gross Salary</div>
+            <div class="metric-val">৳90,000</div>
+            <div class="metric-sub" style="color:#94A3B8">April 2026</div>
+          </div>
+        </div>
+
+        <!-- Net Salary -->
+        <div class="card">
+          <div class="card-icon" style="background:#EFF6FF">
+            <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="#3B82F6" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+          </div>
+          <div>
+            <div class="metric-label" style="color:#94A3B8">Net Salary</div>
+            <div class="metric-val">৳71,400</div>
+            <div class="metric-sub" style="color:#94A3B8">After all deductions · April 2026</div>
+          </div>
+        </div>
+
+        <!-- Deductions -->
+        <div class="card">
+          <div class="card-icon" style="background:#FFF1F2">
+            <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="#F43F5E" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+          </div>
+          <div>
+            <div class="metric-label" style="color:#94A3B8">Total Deductions</div>
+            <div class="metric-val">৳18,600</div>
+            <div class="metric-sub" style="color:#94A3B8">Tax · PF · Lunch · Loan</div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ── SECTION 2: EARNINGS CARDS ────────────────────────── -->
+    <section>
+      <div class="section-head">
+        <div class="section-bar" style="background:#6366F1"></div>
+        <span class="section-label">Earnings Cards</span>
+      </div>
+      <div class="grid2">
+
+        <!-- Annual Earnings -->
+        <div class="card-dark">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start">
+            <div class="dark-icon">
+              <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="#10B981" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+            </div>
+            <span class="dark-badge">2012 – Present</span>
+          </div>
+          <div>
+            <div class="metric-label" style="color:rgba(255,255,255,.35)">Annual Earnings</div>
+            <div class="metric-val" style="color:#10B981">৳2,83,200</div>
+            <div class="metric-sub" style="color:rgba(255,255,255,.3)">Jan – Apr 2026 · Year to date</div>
+          </div>
+        </div>
+
+        <!-- Lifetime Earnings -->
+        <div class="card-dark">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start">
+            <div class="dark-icon">
+              <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="#8B5CF6" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            </div>
+            <span class="dark-badge">Since 2012</span>
+          </div>
+          <div>
+            <div class="metric-label" style="color:rgba(255,255,255,.35)">Lifetime Earnings</div>
+            <div class="metric-val" style="color:#8B5CF6">৳72,40,100</div>
+            <div class="metric-sub" style="color:rgba(255,255,255,.3)">Total since joining 2012</div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ── SECTION 7: EARNINGS SUMMARY BOX ──────────────────── -->
+    <section>
+      <div class="section-head">
+        <div class="section-bar" style="background:#F59E0B"></div>
+        <span class="section-label">Earnings Summary</span>
+      </div>
+      <div class="summary-box">
+        <div class="summary-box-inner">
+
+          <div class="summary-cell">
+            <div class="metric-label" style="color:#94A3B8;margin-bottom:10px">Current Month Earnings</div>
+            <div style="font-size:13px;font-weight:700;color:#64748B;margin-bottom:4px">April 2026</div>
+            <div class="metric-val">৳71,400</div>
+            <div class="metric-sub" style="color:#94A3B8">Net · Gross: ৳90,000</div>
+          </div>
+
+          <div class="summary-cell">
+            <div class="metric-label" style="color:#94A3B8;margin-bottom:10px">Year-to-Date Earnings</div>
+            <div style="font-size:13px;font-weight:700;color:#64748B;margin-bottom:4px">Jan – Apr 2026</div>
+            <div class="metric-val">৳2,83,200</div>
+            <div class="metric-sub" style="color:#94A3B8">4 months completed</div>
+          </div>
+
+          <div class="summary-cell">
+            <div class="metric-label" style="color:#94A3B8;margin-bottom:10px">Lifetime Earnings</div>
+            <div style="font-size:13px;font-weight:700;color:#64748B;margin-bottom:4px">Since 2012</div>
+            <div class="metric-val" style="color:#10B981">৳72,40,100</div>
+            <div class="metric-sub" style="color:#94A3B8">14 years of service</div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ── SECTION 3: CURRENT MONTH ─────────────────────────── -->
+    <section>
+      <div class="section-head">
+        <div class="section-bar" style="background:#3B82F6"></div>
+        <span class="section-label">Current Month</span>
+      </div>
+      <div class="row-card">
+        <div class="row-card-left">
+          <div class="row-card-icon" style="background:#EFF6FF">
+            <svg width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="#3B82F6" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><line x1="10" y1="9" x2="8" y2="9"/></svg>
+          </div>
+          <div>
+            <div class="row-card-title">Current Month</div>
+            <div class="row-card-month">April 2026</div>
+            <div class="row-card-meta">
+              Total Earnings: <strong>৳71,400</strong>
+              <span style="color:#94A3B8;font-size:11px;margin-left:8px">· Gross: ৳90,000</span>
+            </div>
+          </div>
+        </div>
+        <div class="row-card-actions">
+          <button class="btn btn-outline">
+            <svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            View Payslip
+          </button>
+          <button class="btn btn-primary">
+            <svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Download Payslip
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── SECTION 4: PREVIOUS MONTH PAYSLIP ────────────────── -->
+    <section>
+      <div class="section-head">
+        <div class="section-bar" style="background:#8B5CF6"></div>
+        <span class="section-label">Previous Month Payslip</span>
+      </div>
+      <div class="row-card">
+        <div class="row-card-left">
+          <div class="row-card-icon" style="background:#F5F3FF">
+            <svg width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="#8B5CF6" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><line x1="10" y1="9" x2="8" y2="9"/></svg>
+          </div>
+          <div>
+            <div class="row-card-title">Previous Month Payslip</div>
+            <div class="row-card-month">March 2026</div>
+            <div class="row-card-meta">
+              Net: <strong>৳71,100</strong>
+              <span style="color:#94A3B8;font-size:11px;margin-left:8px">· Gross: ৳89,500 · Deductions: ৳18,400</span>
+            </div>
+          </div>
+        </div>
+        <div class="row-card-actions">
+          <button class="btn btn-outline">
+            <svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            View
+          </button>
+          <button class="btn btn-primary">
+            <svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Download
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── SECTION 5: MONTHLY PAYSLIP LIST ──────────────────── -->
+    <section>
+      <div class="section-head">
+        <div class="section-bar" style="background:#10B981"></div>
+        <span class="section-label">Monthly Payslips</span>
+      </div>
+      <div class="table-card">
+        <div class="table-card-head">
+          <span class="table-card-title">Monthly Payslips</span>
+          <span class="badge-year">2026</span>
+        </div>
+        <div id="monthly-list">
+          <!-- Rows injected by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ── SECTION 6: LIFETIME PAYSLIP ──────────────────────── -->
+    <section>
+      <div class="section-head">
+        <div class="section-bar" style="background:#F43F5E"></div>
+        <span class="section-label">Lifetime Payslip</span>
+      </div>
+      <div class="table-card">
+        <div class="table-card-head" style="flex-direction:column;align-items:flex-start;gap:0">
+          <div style="display:flex;align-items:center;justify-content:space-between;width:100%">
+            <div>
+              <div class="table-card-title">Lifetime Payslip</div>
+              <div style="font-size:11px;color:#94A3B8;margin-top:3px">All payroll records since joining in 2012</div>
+            </div>
+            <div class="year-select-wrap">
+              <div class="year-select-btn" id="year-btn" onclick="toggleYearDrop()">
+                <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                <span id="year-label">2026</span>
+                <svg id="drop-chevron" width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" style="transition:transform .2s"><polyline points="6 9 12 15 18 9"/></svg>
+              </div>
+              <div class="year-dropdown" id="year-dropdown">
+                <div class="year-dropdown-inner" id="year-opts">
+                  <!-- injected by JS -->
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="annual-total-badge" id="annual-total-badge">
+            <span>2026 Annual Total</span>
+            <span id="annual-total-val">৳2,83,200</span>
+          </div>
+        </div>
+        <div id="lifetime-list">
+          <!-- Rows injected by JS -->
+        </div>
+      </div>
+    </section>
+
+  </div><!-- /content -->
+</div><!-- /main -->
+
+<script>
+// ── DATA ──────────────────────────────────────────────────────────────────────
+const JOINING_YEAR = 2012;
+const CURRENT_YEAR = 2026;
+
+const earningsData = {
+  2026: {
+    January:  { gross:'৳88,000', net:'৳70,200', deductions:'৳17,800' },
+    February: { gross:'৳88,000', net:'৳70,200', deductions:'৳17,800' },
+    March:    { gross:'৳89,500', net:'৳71,100', deductions:'৳18,400' },
+    April:    { gross:'৳90,000', net:'৳71,400', deductions:'৳18,600' },
+  },
+  2025: {
+    January:  { gross:'৳82,000', net:'৳65,600', deductions:'৳16,400' },
+    February: { gross:'৳82,000', net:'৳65,600', deductions:'৳16,400' },
+    March:    { gross:'৳83,000', net:'৳66,300', deductions:'৳16,700' },
+    April:    { gross:'৳83,000', net:'৳66,300', deductions:'৳16,700' },
+    May:      { gross:'৳83,000', net:'৳66,300', deductions:'৳16,700' },
+    June:     { gross:'৳84,500', net:'৳67,500', deductions:'৳17,000' },
+    July:     { gross:'৳84,500', net:'৳67,500', deductions:'৳17,000' },
+    August:   { gross:'৳84,500', net:'৳67,500', deductions:'৳17,000' },
+    September:{ gross:'৳85,000', net:'৳68,000', deductions:'৳17,000' },
+    October:  { gross:'৳85,000', net:'৳68,000', deductions:'৳17,000' },
+    November: { gross:'৳87,000', net:'৳69,500', deductions:'৳17,500' },
+    December: { gross:'৳88,000', net:'৳70,200', deductions:'৳17,800' },
+  },
+  2024: {
+    January:  { gross:'৳75,000', net:'৳60,000', deductions:'৳15,000' },
+    February: { gross:'৳75,000', net:'৳60,000', deductions:'৳15,000' },
+    March:    { gross:'৳76,000', net:'৳60,800', deductions:'৳15,200' },
+    April:    { gross:'৳76,000', net:'৳60,800', deductions:'৳15,200' },
+    May:      { gross:'৳76,000', net:'৳60,800', deductions:'৳15,200' },
+    June:     { gross:'৳78,000', net:'৳62,400', deductions:'৳15,600' },
+    July:     { gross:'৳78,000', net:'৳62,400', deductions:'৳15,600' },
+    August:   { gross:'৳78,000', net:'৳62,400', deductions:'৳15,600' },
+    September:{ gross:'৳80,000', net:'৳64,000', deductions:'৳16,000' },
+    October:  { gross:'৳80,000', net:'৳64,000', deductions:'৳16,000' },
+    November: { gross:'৳81,000', net:'৳64,800', deductions:'৳16,200' },
+    December: { gross:'৳82,000', net:'৳65,600', deductions:'৳16,400' },
+  },
+  2023: {
+    January:  { gross:'৳68,000', net:'৳54,400', deductions:'৳13,600' },
+    February: { gross:'৳68,000', net:'৳54,400', deductions:'৳13,600' },
+    March:    { gross:'৳69,000', net:'৳55,200', deductions:'৳13,800' },
+    April:    { gross:'৳69,000', net:'৳55,200', deductions:'৳13,800' },
+    May:      { gross:'৳70,000', net:'৳56,000', deductions:'৳14,000' },
+    June:     { gross:'৳70,000', net:'৳56,000', deductions:'৳14,000' },
+    July:     { gross:'৳71,000', net:'৳56,800', deductions:'৳14,200' },
+    August:   { gross:'৳71,000', net:'৳56,800', deductions:'৳14,200' },
+    September:{ gross:'৳72,000', net:'৳57,600', deductions:'৳14,400' },
+    October:  { gross:'৳72,000', net:'৳57,600', deductions:'৳14,400' },
+    November: { gross:'৳73,000', net:'৳58,400', deductions:'৳14,600' },
+    December: { gross:'৳74,000', net:'৳59,200', deductions:'৳14,800' },
+  },
+  2022: { January:{gross:'৳62,000',net:'৳49,600',deductions:'৳12,400'}, February:{gross:'৳62,000',net:'৳49,600',deductions:'৳12,400'}, March:{gross:'৳63,000',net:'৳50,400',deductions:'৳12,600'}, April:{gross:'৳63,000',net:'৳50,400',deductions:'৳12,600'}, May:{gross:'৳64,000',net:'৳51,200',deductions:'৳12,800'}, June:{gross:'৳64,000',net:'৳51,200',deductions:'৳12,800'}, July:{gross:'৳65,000',net:'৳52,000',deductions:'৳13,000'}, August:{gross:'৳65,000',net:'৳52,000',deductions:'৳13,000'}, September:{gross:'৳65,000',net:'৳52,000',deductions:'৳13,000'}, October:{gross:'৳66,000',net:'৳52,800',deductions:'৳13,200'}, November:{gross:'৳66,000',net:'৳52,800',deductions:'৳13,200'}, December:{gross:'৳67,000',net:'৳53,600',deductions:'৳13,400'} },
+  2021: { January:{gross:'৳56,000',net:'৳44,800',deductions:'৳11,200'}, February:{gross:'৳56,000',net:'৳44,800',deductions:'৳11,200'}, March:{gross:'৳57,000',net:'৳45,600',deductions:'৳11,400'}, April:{gross:'৳57,000',net:'৳45,600',deductions:'৳11,400'}, May:{gross:'৳57,000',net:'৳45,600',deductions:'৳11,400'}, June:{gross:'৳58,000',net:'৳46,400',deductions:'৳11,600'}, July:{gross:'৳58,000',net:'৳46,400',deductions:'৳11,600'}, August:{gross:'৳58,000',net:'৳46,400',deductions:'৳11,600'}, September:{gross:'৳59,000',net:'৳47,200',deductions:'৳11,800'}, October:{gross:'৳59,000',net:'৳47,200',deductions:'৳11,800'}, November:{gross:'৳60,000',net:'৳48,000',deductions:'৳12,000'}, December:{gross:'৳61,000',net:'৳48,800',deductions:'৳12,200'} },
+  2020: { January:{gross:'৳50,000',net:'৳40,000',deductions:'৳10,000'}, February:{gross:'৳50,000',net:'৳40,000',deductions:'৳10,000'}, March:{gross:'৳51,000',net:'৳40,800',deductions:'৳10,200'}, April:{gross:'৳51,000',net:'৳40,800',deductions:'৳10,200'}, May:{gross:'৳51,000',net:'৳40,800',deductions:'৳10,200'}, June:{gross:'৳52,000',net:'৳41,600',deductions:'৳10,400'}, July:{gross:'৳52,000',net:'৳41,600',deductions:'৳10,400'}, August:{gross:'৳52,000',net:'৳41,600',deductions:'৳10,400'}, September:{gross:'৳53,000',net:'৳42,400',deductions:'৳10,600'}, October:{gross:'৳53,000',net:'৳42,400',deductions:'৳10,600'}, November:{gross:'৳54,000',net:'৳43,200',deductions:'৳10,800'}, December:{gross:'৳55,000',net:'৳44,000',deductions:'৳11,000'} },
+  2019: { January:{gross:'৳44,000',net:'৳35,200',deductions:'৳8,800'}, February:{gross:'৳44,000',net:'৳35,200',deductions:'৳8,800'}, March:{gross:'৳45,000',net:'৳36,000',deductions:'৳9,000'}, April:{gross:'৳45,000',net:'৳36,000',deductions:'৳9,000'}, May:{gross:'৳45,000',net:'৳36,000',deductions:'৳9,000'}, June:{gross:'৳46,000',net:'৳36,800',deductions:'৳9,200'}, July:{gross:'৳46,000',net:'৳36,800',deductions:'৳9,200'}, August:{gross:'৳46,000',net:'৳36,800',deductions:'৳9,200'}, September:{gross:'৳47,000',net:'৳37,600',deductions:'৳9,400'}, October:{gross:'৳47,000',net:'৳37,600',deductions:'৳9,400'}, November:{gross:'৳48,000',net:'৳38,400',deductions:'৳9,600'}, December:{gross:'৳49,000',net:'৳39,200',deductions:'৳9,800'} },
+  2018: { January:{gross:'৳38,000',net:'৳30,400',deductions:'৳7,600'}, February:{gross:'৳38,000',net:'৳30,400',deductions:'৳7,600'}, March:{gross:'৳39,000',net:'৳31,200',deductions:'৳7,800'}, April:{gross:'৳39,000',net:'৳31,200',deductions:'৳7,800'}, May:{gross:'৳39,000',net:'৳31,200',deductions:'৳7,800'}, June:{gross:'৳40,000',net:'৳32,000',deductions:'৳8,000'}, July:{gross:'৳40,000',net:'৳32,000',deductions:'৳8,000'}, August:{gross:'৳40,000',net:'৳32,000',deductions:'৳8,000'}, September:{gross:'৳41,000',net:'৳32,800',deductions:'৳8,200'}, October:{gross:'৳41,000',net:'৳32,800',deductions:'৳8,200'}, November:{gross:'৳42,000',net:'৳33,600',deductions:'৳8,400'}, December:{gross:'৳43,000',net:'৳34,400',deductions:'৳8,600'} },
+  2017: { January:{gross:'৳33,000',net:'৳26,400',deductions:'৳6,600'}, February:{gross:'৳33,000',net:'৳26,400',deductions:'৳6,600'}, March:{gross:'৳34,000',net:'৳27,200',deductions:'৳6,800'}, April:{gross:'৳34,000',net:'৳27,200',deductions:'৳6,800'}, May:{gross:'৳34,000',net:'৳27,200',deductions:'৳6,800'}, June:{gross:'৳35,000',net:'৳28,000',deductions:'৳7,000'}, July:{gross:'৳35,000',net:'৳28,000',deductions:'৳7,000'}, August:{gross:'৳35,000',net:'৳28,000',deductions:'৳7,000'}, September:{gross:'৳36,000',net:'৳28,800',deductions:'৳7,200'}, October:{gross:'৳36,000',net:'৳28,800',deductions:'৳7,200'}, November:{gross:'৳37,000',net:'৳29,600',deductions:'৳7,400'}, December:{gross:'৳38,000',net:'৳30,400',deductions:'৳7,600'} },
+  2016: { January:{gross:'৳28,000',net:'৳22,400',deductions:'৳5,600'}, February:{gross:'৳28,000',net:'৳22,400',deductions:'৳5,600'}, March:{gross:'৳29,000',net:'৳23,200',deductions:'৳5,800'}, April:{gross:'৳29,000',net:'৳23,200',deductions:'৳5,800'}, May:{gross:'৳29,000',net:'৳23,200',deductions:'৳5,800'}, June:{gross:'৳30,000',net:'৳24,000',deductions:'৳6,000'}, July:{gross:'৳30,000',net:'৳24,000',deductions:'৳6,000'}, August:{gross:'৳30,000',net:'৳24,000',deductions:'৳6,000'}, September:{gross:'৳31,000',net:'৳24,800',deductions:'৳6,200'}, October:{gross:'৳31,000',net:'৳24,800',deductions:'৳6,200'}, November:{gross:'৳32,000',net:'৳25,600',deductions:'৳6,400'}, December:{gross:'৳33,000',net:'৳26,400',deductions:'৳6,600'} },
+  2015: { January:{gross:'৳23,000',net:'৳18,400',deductions:'৳4,600'}, February:{gross:'৳23,000',net:'৳18,400',deductions:'৳4,600'}, March:{gross:'৳24,000',net:'৳19,200',deductions:'৳4,800'}, April:{gross:'৳24,000',net:'৳19,200',deductions:'৳4,800'}, May:{gross:'৳24,000',net:'৳19,200',deductions:'৳4,800'}, June:{gross:'৳24,000',net:'৳19,200',deductions:'৳4,800'}, July:{gross:'৳24,000',net:'৳19,200',deductions:'৳4,800'}, August:{gross:'৳24,000',net:'৳19,200',deductions:'৳4,800'}, September:{gross:'৳25,000',net:'৳20,000',deductions:'৳5,000'}, October:{gross:'৳25,000',net:'৳20,000',deductions:'৳5,000'}, November:{gross:'৳25,000',net:'৳20,000',deductions:'৳5,000'}, December:{gross:'৳25,000',net:'৳20,000',deductions:'৳5,000'} },
+  2014: { January:{gross:'৳20,000',net:'৳16,000',deductions:'৳4,000'}, February:{gross:'৳20,000',net:'৳16,000',deductions:'৳4,000'}, March:{gross:'৳21,000',net:'৳16,800',deductions:'৳4,200'}, April:{gross:'৳21,000',net:'৳16,800',deductions:'৳4,200'}, May:{gross:'৳21,000',net:'৳16,800',deductions:'৳4,200'}, June:{gross:'৳21,000',net:'৳16,800',deductions:'৳4,200'}, July:{gross:'৳21,000',net:'৳16,800',deductions:'৳4,200'}, August:{gross:'৳21,000',net:'৳16,800',deductions:'৳4,200'}, September:{gross:'৳22,000',net:'৳17,600',deductions:'৳4,400'}, October:{gross:'৳22,000',net:'৳17,600',deductions:'৳4,400'}, November:{gross:'৳22,000',net:'৳17,600',deductions:'৳4,400'}, December:{gross:'৳22,000',net:'৳17,600',deductions:'৳4,400'} },
+  2013: { January:{gross:'৳17,000',net:'৳13,600',deductions:'৳3,400'}, February:{gross:'৳17,000',net:'৳13,600',deductions:'৳3,400'}, March:{gross:'৳18,000',net:'৳14,400',deductions:'৳3,600'}, April:{gross:'৳18,000',net:'৳14,400',deductions:'৳3,600'}, May:{gross:'৳18,000',net:'৳14,400',deductions:'৳3,600'}, June:{gross:'৳19,000',net:'৳15,200',deductions:'৳3,800'}, July:{gross:'৳19,000',net:'৳15,200',deductions:'৳3,800'}, August:{gross:'৳19,000',net:'৳15,200',deductions:'৳3,800'}, September:{gross:'৳20,000',net:'৳16,000',deductions:'৳4,000'}, October:{gross:'৳20,000',net:'৳16,000',deductions:'৳4,000'}, November:{gross:'৳20,000',net:'৳16,000',deductions:'৳4,000'}, December:{gross:'৳20,000',net:'৳16,000',deductions:'৳4,000'} },
+  2012: { July:{gross:'৳15,000',net:'৳12,000',deductions:'৳3,000'}, August:{gross:'৳15,000',net:'৳12,000',deductions:'৳3,000'}, September:{gross:'৳16,000',net:'৳12,800',deductions:'৳3,200'}, October:{gross:'৳16,000',net:'৳12,800',deductions:'৳3,200'}, November:{gross:'৳17,000',net:'৳13,600',deductions:'৳3,400'}, December:{gross:'৳18,000',net:'৳14,400',deductions:'৳3,600'} },
+};
+
+const annualSummary = {
+  2026:'৳2,83,200', 2025:'৳7,98,700', 2024:'৳7,41,600', 2023:'৳6,85,600',
+  2022:'৳6,12,000', 2021:'৳5,52,000', 2020:'৳4,98,000', 2019:'৳4,44,000',
+  2018:'৳3,96,000', 2017:'৳3,54,000', 2016:'৳3,18,000', 2015:'৳2,82,000',
+  2014:'৳2,52,000', 2013:'৳2,28,000', 2012:'৳1,14,000',
+};
+
+let selectedYear = 2026;
+
+// ── HELPERS ───────────────────────────────────────────────────────────────────
+function iconView(){return`<svg width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>`}
+function iconDown(){return`<svg width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>`}
+
+function makeRow(month, year, data, isArchived){
+  const badge = isArchived
+    ? `<span class="badge badge-archived">Archived</span>`
+    : `<span class="badge badge-paid">Paid</span>`;
+  const meta = data
+    ? `Net: <span style="font-weight:700;color:#334155">${data.net}</span><span style="color:#94A3B8;font-size:11px;margin-left:6px">· Gross: ${data.gross}</span>`
+    : `<span style="color:#94A3B8;font-style:italic">Archived record</span>`;
+  const dotColor = isArchived ? '#CBD5E1' : '#F43F5E';
+  return `
+    <div class="table-row">
+      <div class="table-row-left">
+        <span class="row-dot" style="background:${dotColor}"></span>
+        <div>
+          <span class="row-month">${month} ${year}</span>
+          <span class="row-meta">${meta}</span>
+        </div>
+      </div>
+      <div class="row-actions">
+        ${badge}
+        <button class="btn btn-outline btn-sm">${iconView()} View</button>
+        <button class="btn btn-primary btn-sm">${iconDown()} Download</button>
+      </div>
+    </div>`;
+}
+
+function makeMonthlyRow(month, year, data){
+  return `
+    <div class="table-row">
+      <div class="table-row-left">
+        <span class="row-dot" style="background:#10B981"></span>
+        <div>
+          <span class="row-month">${month} ${year}</span>
+          <span class="row-meta">Net: <span style="font-weight:700;color:#334155">${data.net}</span><span style="color:#94A3B8;font-size:11px;margin-left:6px">· Deductions: ${data.deductions}</span></span>
+        </div>
+      </div>
+      <div class="row-actions">
+        <span class="badge badge-paid">Paid</span>
+        <button class="btn btn-outline btn-sm">${iconView()} View</button>
+        <button class="btn btn-primary btn-sm">${iconDown()} Download</button>
+      </div>
+    </div>`;
+}
+
+// ── SECTION 5: RENDER MONTHLY LIST (2026 only) ────────────────────────────────
+function renderMonthly(){
+  const container = document.getElementById('monthly-list');
+  const data2026 = earningsData[2026];
+  container.innerHTML = Object.entries(data2026).map(([m,d]) => makeMonthlyRow(m,2026,d)).join('');
+}
+
+// ── SECTION 6: YEAR DROPDOWN ──────────────────────────────────────────────────
+function buildYearOpts(){
+  const container = document.getElementById('year-opts');
+  let html = '';
+  for(let y = CURRENT_YEAR; y >= JOINING_YEAR; y--){
+    html += `<div class="year-opt${y===selectedYear?' selected':''}" onclick="selectYear(${y})">${y}</div>`;
+  }
+  container.innerHTML = html;
+}
+
+function toggleYearDrop(){
+  const dd = document.getElementById('year-dropdown');
+  const chev = document.getElementById('drop-chevron');
+  dd.classList.toggle('open');
+  chev.style.transform = dd.classList.contains('open') ? 'rotate(180deg)' : '';
+}
+
+function selectYear(y){
+  selectedYear = y;
+  document.getElementById('year-label').textContent = y;
+  document.getElementById('year-dropdown').classList.remove('open');
+  document.getElementById('drop-chevron').style.transform = '';
+  // update annual total badge
+  document.querySelector('#annual-total-badge span:first-child').textContent = y + ' Annual Total';
+  document.getElementById('annual-total-val').textContent = annualSummary[y] || '—';
+  buildYearOpts();
+  renderLifetime();
+}
+
+function renderLifetime(){
+  const container = document.getElementById('lifetime-list');
+  const data = earningsData[selectedYear];
+  const ALL = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  if(data){
+    container.innerHTML = Object.entries(data).map(([m,d]) => makeRow(m, selectedYear, d, false)).join('');
+  } else {
+    container.innerHTML = ALL.map(m => makeRow(m, selectedYear, null, true)).join('');
+  }
+}
+
+// ── SIDEBAR TOGGLE ────────────────────────────────────────────────────────────
+function togglePayroll(){
+  const sub = document.getElementById('payroll-sub');
+  const chev = document.getElementById('payroll-chevron');
+  const isOpen = sub.style.maxHeight !== '0px';
+  sub.style.maxHeight = isOpen ? '0px' : '200px';
+  chev.style.transform = isOpen ? 'rotate(-90deg)' : '';
+}
+
+// Close year dropdown on outside click
+document.addEventListener('click', function(e){
+  const wrap = document.querySelector('.year-select-wrap');
+  if(wrap && !wrap.contains(e.target)){
+    document.getElementById('year-dropdown').classList.remove('open');
+    document.getElementById('drop-chevron').style.transform = '';
+  }
+});
+
+// ── INIT ──────────────────────────────────────────────────────────────────────
+renderMonthly();
+buildYearOpts();
+renderLifetime();
+</script>
+</body>
+</html>
